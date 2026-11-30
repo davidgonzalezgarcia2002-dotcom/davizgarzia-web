@@ -1,0 +1,75 @@
+{
+  "tracks": [
+    {
+      "title": "House is a feeling",
+      "url": "https://open.spotify.com/album/2YXi4Pp5a0yCDELcsnk1Mk",
+      "image": "media/cover-0.jpg",
+      "apple": "https://music.apple.com/es/album/house-is-a-feeling-single/6804692634?uo=4",
+      "year": "2026"
+    },
+    {
+      "title": "Baila Salvaje",
+      "url": "https://open.spotify.com/album/4hmswQN97TbnoYDOeoTrzB",
+      "image": "media/cover-1.jpg",
+      "apple": "https://music.apple.com/es/album/baila-salvaje-single/6777164001?uo=4",
+      "year": "2026"
+    },
+    {
+      "title": "ESE FRONTEO",
+      "url": "https://open.spotify.com/album/5dZUchEYitcHoov8Irwbwn",
+      "image": "media/cover-2.jpg",
+      "apple": "https://music.apple.com/es/album/ese-fronteo-single/1877917864?uo=4",
+      "year": "2026"
+    },
+    {
+      "title": "Love is the answer",
+      "url": "https://open.spotify.com/album/6SLxKjuewNRWpg33R4RLBj",
+      "image": "media/cover-3.jpg",
+      "apple": "https://music.apple.com/es/album/love-is-the-answer-single/1859447785?uo=4",
+      "year": "2025"
+    },
+    {
+      "title": "You Want to Feel Alive",
+      "url": "https://open.spotify.com/album/0so8fTmTIiVAAepvPdCn9R",
+      "image": "media/cover-4.jpg",
+      "apple": "https://music.apple.com/es/album/you-want-to-feel-alive-single/1851511236?uo=4",
+      "year": "2025"
+    },
+    {
+      "title": "Dance First (After Dark)",
+      "url": "https://open.spotify.com/album/6RhyLFroe0fI8I9uWZXRL3",
+      "image": "media/cover-5.jpg",
+      "apple": "https://music.apple.com/es/album/dance-first-after-dark-single/1844235762?uo=4",
+      "year": "2025"
+    },
+    {
+      "title": "In Da Street (VIP Edit)",
+      "url": "https://open.spotify.com/album/6dDEWC3KDiz14JDl8nMq4g",
+      "image": "media/cover-6.jpg",
+      "apple": "https://music.apple.com/es/album/in-da-street-vip-edit-single/1817039165?uo=4",
+      "year": "2025"
+    }
+  ],
+  "videos": [
+    {
+      "title": "Daviz Garzia x Bibe   Halloween - Sesion Completa",
+      "url": "https://www.youtube.com/watch?v=hsoBLgpnz7U",
+      "image": "media/cover-7.jpg"
+    },
+    {
+      "title": "GAMONEO x Daviz Garzia  | Mix Reggaeton Verano 2026",
+      "url": "https://www.youtube.com/watch?v=wOBjwHFBaCg",
+      "image": "media/cover-8.jpg"
+    },
+    {
+      "title": "¿LISTOS PARA LA PREVIA? 🔥 Reggaeton Actual + Antiguo — Warmup Daviz Garzia, La Carpuca",
+      "url": "https://www.youtube.com/watch?v=aVXYzgiy888",
+      "image": "media/cover-9.jpg"
+    },
+    {
+      "title": "Fuma (Vipremix) – Bad Gyal",
+      "url": "https://www.youtube.com/watch?v=xpeFVN6wjuM",
+      "image": "media/cover-10.jpg"
+    }
+  ]
+}

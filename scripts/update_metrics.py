@@ -260,6 +260,12 @@ def patch_sitemap_lastmod(sitemap, today, home_changed, music_changed):
 
 
 def main():
+    if os.path.exists("content.json") and "AUTO-LIVE-RELEASES:START" in open(HTML_FILE, encoding="utf-8").read():
+        from live_content import refresh_releases
+        refresh_releases(spotify_albums(spotify_token()))
+        print("Lanzamientos actualizados en portada y Música")
+        return
+
     # index.html = home corta (stats del hero) · musica.html = discografía/YouTube
     with open(HTML_FILE, encoding="utf-8") as f:
         html = f.read()

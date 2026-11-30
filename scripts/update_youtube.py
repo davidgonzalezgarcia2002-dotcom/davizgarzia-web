@@ -93,6 +93,12 @@ def parchear(texto, marca, contenido):
 
 
 def main():
+    radio=RAIZ / "radio.html"
+    if radio.exists() and "AUTO-LIVE-VIDEOS:START" in radio.read_text(encoding="utf-8"):
+        from live_content import refresh_videos
+        print("Sesiones actualizadas" if refresh_videos(CANALES, ultimos_videos) else "Sin cambios")
+        return
+
     texto = MUSICA.read_text(encoding="utf-8")
     original = texto
     for marca, (canal, autor) in CANALES.items():

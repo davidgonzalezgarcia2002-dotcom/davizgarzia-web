@@ -189,7 +189,7 @@ function buildEventsJsonLd(shows) {
       return ev;
     });
   const graph = { '@context': 'https://schema.org', '@graph': events };
-  return `<script type="application/ld+json">\n${JSON.stringify(graph, null, 2)}\n  </script>`;
+  return `<script type="application/ld+json">\n${JSON.stringify(graph, null, 2).replace(/</g,'\\u003c')}\n  </script>`;
 }
 
 function buildOccupiedDates(shows,today){
@@ -200,6 +200,16 @@ function buildOccupiedDates(shows,today){
 function buildPastCalendar(shows,today){
   return shows.filter(s=>s.date&&s.date.slice(0,10)<today&&!isCancelled(s)&&!/No e pinchado|Sin Finalizar/i.test(s.estado||'')&&publicName(s)!=='Evento privado')
     .map(s=>({date:s.date.slice(0,10),city:publicCity(s.city)}));
+}
+
+
+function buildLiveShowsHTML(shows) {
+  const html = value => String(value||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  return shows.filter(s=>!isCancelled(s)&&parseDate(s.date)).map(s=>{
+    const dt=parseDate(s.date),url=validUrl(s.url),privateEvent=publicName(s)==='Evento privado';
+    const location=privateEvent?'':(showMetadata(s).venue||publicCity(s.city));
+    return `<article class="show-row" data-date="${html(s.date.slice(0,10))}"><time datetime="${html(s.date.slice(0,10))}">${html(dt.mon.toUpperCase())} ${dt.day}</time><div><h3>${html(publicName(s))}</h3><p>${html(location)}</p></div>${url&&!privateEvent?`<a class="underlined" href="${html(url)}" target="_blank" rel="noopener noreferrer">ENTRADAS</a>`:'<span class="muted">Próximamente</span>'}</article>`;
+  }).join('') || '<p>Próximas fechas por anunciar.</p>';
 }
 
 // ── MAIN ─────────────────────────────────────────────────────────────────────
@@ -222,6 +232,18 @@ async function main() {
   const upcomingShows = upcomingPages.map(parseShow).filter(s => s.date && !isCancelled(s));
   console.log(`Found ${upcomingShows.length} upcoming show(s):`);
   upcomingShows.forEach(s => console.log(`  • ${s.date}  ${s.name}  |  ${s.venue}  |  ${s.city}`));
+
+  const liveHome=path.join(__dirname,'..','index.html');
+  if(fs.readFileSync(liveHome,'utf8').includes('AUTO-LIVE-SHOWS:START')){
+    const outputs=['index.html','shows.html'].map(name=>{
+      const file=path.join(__dirname,'..',name);let html=fs.readFileSync(file,'utf8');
+      if(!html.includes('AUTO-LIVE-SHOWS:START')||!html.includes('AUTO-LIVE-EVENTS:START'))throw new Error('Faltan marcadores públicos');
+      html=html.replace(/<!-- AUTO-LIVE-SHOWS:START -->[\s\S]*?<!-- AUTO-LIVE-SHOWS:END -->/,()=>`<!-- AUTO-LIVE-SHOWS:START -->${buildLiveShowsHTML(upcomingShows)}<!-- AUTO-LIVE-SHOWS:END -->`);
+      html=html.replace(/<!-- AUTO-LIVE-EVENTS:START -->[\s\S]*?<!-- AUTO-LIVE-EVENTS:END -->/,()=>`<!-- AUTO-LIVE-EVENTS:START -->${buildEventsJsonLd(upcomingShows)}<!-- AUTO-LIVE-EVENTS:END -->`);
+      return {file,html};
+    });
+    outputs.forEach(({file,html})=>fs.writeFileSync(file,html,'utf8'));return;
+  }
 
   const bookedPages=await queryNotion({and:[
     {property:'Categoría',multi_select:{contains:'🎧 DJ'}},
@@ -332,4 +354,4 @@ async function main() {
 }
 
 if (require.main === module) main().catch(err => { console.error('ERROR:', err.message); process.exit(1); });
-module.exports = { buildCountdownEvents, buildEventsJsonLd, parseDate, buildPastCalendar, buildOccupiedDates, buildShowsHTML, showType };
+module.exports = { main, buildLiveShowsHTML, buildCountdownEvents, buildEventsJsonLd, parseDate, buildPastCalendar, buildOccupiedDates, buildShowsHTML, showType };
