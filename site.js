@@ -29,6 +29,8 @@ if($('.hero')){
  window.addEventListener('scroll',scheduleIntro,{passive:true});window.addEventListener('resize',scheduleIntro,{passive:true});updateIntro();
 }
 // Los bloques entran al llegar a la pantalla; la observación no bloquea el scroll.
-const revealElements=$$('.latest-header,.launch-card,.events>h2,.show-row,.photo-section>h2,.photo-card,.north-feature>div,.north-feature>img,.listing>h1,.release,.tour-page>h1');
+const revealElements=$$('.latest-header,.launch-card,.events>h2,.show-row,.photo-section>h2,.photo-card,.north-feature>div,.north-feature>img,.listing>h1,.release,.session-card,.sessions-heading,.tour-page>h1');
 const revealObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{entry.target.classList.toggle('is-visible',entry.isIntersecting||entry.boundingClientRect.top<0);}),{threshold:0,rootMargin:'0px 0px -35px 0px'});
 revealElements.forEach(el=>{el.classList.add('scroll-reveal');if(el.getBoundingClientRect().top<innerHeight-35)el.classList.add('is-visible');revealObserver.observe(el);});
+
+$$('[data-thumbnail-id]').forEach(image=>{const fallback=()=>{if(image.dataset.fallback)return;image.dataset.fallback='true';image.src='https://i.ytimg.com/vi/'+image.dataset.thumbnailId+'/hqdefault.jpg';};image.addEventListener('error',fallback);image.addEventListener('load',()=>{if(image.naturalWidth<320)fallback();});if(image.complete&&image.naturalWidth<320)fallback();});

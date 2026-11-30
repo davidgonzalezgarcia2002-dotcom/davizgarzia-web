@@ -4,7 +4,7 @@ import json
 import re
 from html import escape
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import urlparse, parse_qs
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -38,13 +38,37 @@ def release_filters(tracks):
     return '<button data-year="all" aria-pressed="true">Todos</button>' + ''.join(f'<button data-year="{escape(y)}" aria-pressed="false">{escape(y)}</button>' for y in years)
 
 
+def video_id(video):
+    return parse_qs(urlparse(video.get('url', '')).query).get('v', [''])[0]
+
+
+def is_session(video):
+    title = video.get('title', '')
+    if video_id(video) == 'xpeFVN6wjuM':
+        return False
+    if re.search(r'\b(?:vipremix|remix|bootleg|edit|single)\b', title, re.I):
+        return False
+    return bool(re.search(r'\b(?:sesi[oó]n|session|set|warmup|mix)\b', title, re.I))
+
+
 def video_cards(videos):
+    curated = {
+        'hsoBLgpnz7U': ('BÏBE · Halloween', 'Sesión completa · Reggaeton'),
+        'wOBjwHFBaCg': ('Gamoneo · Verano 2026', 'Mix de reggaeton'),
+        'aVXYzgiy888': ('La Carpuca · Warmup', 'Reggaeton actual y antiguo'),
+    }
     cards = []
-    for video in videos:
-        title = escape(video['title'], quote=True)
+    for video in filter(is_session, videos):
+        ident = video_id(video)
+        if not re.fullmatch(r'[A-Za-z0-9_-]{11}', ident):
+            continue
+        display, detail = curated.get(ident, (video['title'], 'Sesión DJ · Daviz Garzia'))
+        title, detail = escape(display, quote=True), escape(detail, quote=True)
         url, image = escape(video['url'], quote=True), escape(video['image'], quote=True)
-        cards.append(f'<article class="release"><a href="{url}" target="_blank" rel="noopener noreferrer"><img src="{image}" alt="{title}" loading="lazy"><h2>{title}</h2></a><p>Daviz Garzia</p><button class="underlined" data-play="{url}">REPRODUCIR</button></article>')
-    return ''.join(cards)
+        featured = len(cards) == 0
+        eyebrow = 'SESIÓN DESTACADA' if featured else 'EN LA CABINA'
+        cards.append(f'<article class="session-card{" session-featured" if featured else ""}"><button class="session-thumb" data-play="{url}" aria-label="Reproducir {title}"><img src="{image}" alt="{title} · Daviz Garzia" loading="lazy" width="1280" height="720" data-thumbnail-id="{ident}"><span class="session-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span><span class="session-watch" aria-hidden="true">REPRODUCIR SESIÓN</span></button><div class="session-info"><p class="eyebrow">{eyebrow}</p><h2>{title}</h2><p>{detail}</p><a class="session-youtube" href="{url}" target="_blank" rel="noopener noreferrer">Ver en YouTube</a></div></article>')
+    return ''.join(cards) or '<p>Próximas sesiones por anunciar.</p>'
 
 
 def write_releases(data):
@@ -98,19 +122,20 @@ def refresh_videos(channels, fetch_videos):
     succeeded = 0
     for marker, (channel, _) in channels.items():
         try:
-            entries = fetch_videos(channel, 3)
+            entries = fetch_videos(channel, 10)
         except Exception:
             entries = []
+        entries = [e for e in entries if is_session({'title': e['titulo'], 'url': 'https://www.youtube.com/watch?v='+e['id']})]
         if entries:
             succeeded += 1
             for entry in entries:
                 ident = entry['id']
                 if not re.fullmatch(r'[A-Za-z0-9_-]{11}', ident):
                     continue
-                by_id[ident] = {'title': entry['titulo'], 'url': f'https://www.youtube.com/watch?v={ident}', 'image': f'https://i.ytimg.com/vi/{ident}/hqdefault.jpg', 'channel': channel, 'published': entry['fecha'].isoformat()}
+                by_id[ident] = {'title': entry['titulo'], 'url': f'https://www.youtube.com/watch?v={ident}', 'image': f'https://i.ytimg.com/vi/{ident}/maxresdefault.jpg', 'channel': channel, 'published': entry['fecha'].isoformat()}
         else:
             for video in previous:
-                if video.get('channel') == channel or not video.get('channel'):
+                if is_session(video) and (video.get('channel') == channel or not video.get('channel')):
                     ident = video['url'].split('v=')[-1]
                     by_id.setdefault(ident, video)
     if not succeeded or not by_id:
