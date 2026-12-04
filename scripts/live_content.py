@@ -115,6 +115,13 @@ def refresh_releases(albums):
     write_releases(data)
 
 
+def write_videos(data):
+    path = ROOT / 'radio.html'
+    text = patch(path.read_text(encoding='utf-8'), 'AUTO-LIVE-VIDEOS', video_cards(data['videos']))
+    path.write_text(text, encoding='utf-8')
+    (ROOT / 'content.json').write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding='utf-8')
+
+
 def refresh_videos(channels, fetch_videos):
     data = load()
     previous = data.get('videos', [])
@@ -141,9 +148,6 @@ def refresh_videos(channels, fetch_videos):
     if not succeeded or not by_id:
         return False
     videos = sorted(by_id.values(), key=lambda x: x.get('published', ''), reverse=True)[:8]
-    path = ROOT / 'radio.html'
-    text = patch(path.read_text(encoding='utf-8'), 'AUTO-LIVE-VIDEOS', video_cards(videos))
     data['videos'] = videos
-    path.write_text(text, encoding='utf-8')
-    (ROOT / 'content.json').write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding='utf-8')
+    write_videos(data)
     return True

@@ -12,25 +12,31 @@ concurrency:
 
 jobs:
   update:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
-      contents: write
+      contents: read
+      actions: read
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Recuperar los últimos datos publicados
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/publicar_datos.py preparar --repo "$GITHUB_REPOSITORY" --clave videos
+
       - name: Leer el último vídeo de cada canal
         run: python scripts/update_youtube.py
-      - name: Commit y push si hay cambios
-        run: |
-          git config user.name "Daviz Garzia Bot"
-          git config user.email "davidgonzalezgarcia2002@gmail.com"
-          git add radio.html content.json
-          if git diff --cached --quiet; then
-            echo "Sin cambios"
-          else
-            git commit -m "🤖 Auto-update $(date -u '+%Y-%m-%d'): últimos vídeos de YouTube"
-            git pull --rebase origin main
-            git push
-          fi
+      - name: Guardar datos públicos
+        run: python scripts/publicar_datos.py guardar --clave videos --salida "$RUNNER_TEMP/datos.json"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: videos-publicos
+          path: ${{ runner.temp }}/datos.json
+          if-no-files-found: error
+          retention-days: 90

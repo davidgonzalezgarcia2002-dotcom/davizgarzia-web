@@ -1,0 +1,65 @@
+name: Publicar web desde la rama revisada
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_run:
+    workflows: ["Actualización semanal de métricas", "Actualizar últimos vídeos de YouTube"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      publicar:
+        description: "Publicar en el dominio después de compilar"
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: github-pages-${{ github.event_name == 'pull_request' && github.ref || 'produccion' }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.event_name == 'pull_request' || (github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository)))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'pull_request' && github.ref || 'main' }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compilar con los datos públicos de Spotify y YouTube
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/publicar_datos.py renderizar --repo "$GITHUB_REPOSITORY"
+      - name: Comprobar el empaquetado público
+        run: python scripts/copiar_web.py "$RUNNER_TEMP/web"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ runner.temp }}/web
+
+  deploy:
+    if: github.event_name != 'pull_request' && vars.PUBLICAR_PAGES_DESDE_WORKFLOW == 'si' && (github.event_name != 'workflow_dispatch' || inputs.publicar)
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    permissions:
+      pages: write
+      id-token: write
+    steps:
+      - name: Publicar en GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
