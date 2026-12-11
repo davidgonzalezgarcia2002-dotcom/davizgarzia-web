@@ -15,7 +15,12 @@
     const dia = nodo("time", formato.format(new Date(fecha.fecha + "T12:00:00Z")));
     dia.dateTime = fecha.fecha;
     const datos = nodo("div");
-    datos.append(nodo("h3", fecha.titulo), nodo("p", fecha.lugar));
+    datos.append(nodo("h3", fecha.titulo));
+    if (fecha.titulo === "Evento privado" && !fecha.lugar && !fecha.urlEntradas) {
+      row.append(dia, datos);
+      return row;
+    }
+    if (fecha.lugar) datos.append(nodo("p", fecha.lugar));
     let entradas = nodo("span", "Sin enlace de entradas", "muted");
     if (fecha.urlEntradas) {
       try {
